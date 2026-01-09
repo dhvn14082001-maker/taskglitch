@@ -23,6 +23,7 @@ interface UseTasksState {
   updateTask: (id: string, patch: Partial<Task>) => void;
   deleteTask: (id: string) => void;
   undoDelete: () => void;
+  clearLastDeleted: () => void; // ✅ ADD THIS LINE
 }
 
 const INITIAL_METRICS: Metrics = {
@@ -40,6 +41,10 @@ export function useTasks(): UseTasksState {
   const [error, setError] = useState<string | null>(null);
   const [lastDeleted, setLastDeleted] = useState<Task | null>(null);
   const fetchedRef = useRef(false);
+
+  const clearLastDeleted = useCallback(() => {
+  setLastDeleted(null);
+}, []);
 
   function normalizeTasks(input: any[]): Task[] {
     const now = Date.now();
@@ -167,13 +172,29 @@ export function useTasks(): UseTasksState {
     });
   }, []);
 
-  const undoDelete = useCallback(() => {
-    if (!lastDeleted) return;
-    setTasks(prev => [...prev, lastDeleted]);
-    setLastDeleted(null);
-  }, [lastDeleted]);
+const undoDelete = useCallback(() => {
+  setLastDeleted(prev => {
+    if (!prev) return null; // nothing to undo
+    setTasks(prevTasks => [...prevTasks, prev]); // restore task
+    return null;
+  });
+}, []);
 
-  return { tasks, loading, error, derivedSorted, metrics, lastDeleted, addTask, updateTask, deleteTask, undoDelete };
+
+  return {
+  tasks,
+  loading,
+  error,
+  derivedSorted,
+  metrics,
+  lastDeleted,
+  addTask,
+  updateTask,
+  deleteTask,
+  undoDelete,
+  clearLastDeleted,
+};
+
 }
 
 
