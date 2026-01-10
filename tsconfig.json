@@ -12,6 +12,7 @@
     "noEmit": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
+     "types": ["node"],
     "strict": true,
     "baseUrl": ".",
     "paths": {
